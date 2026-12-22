@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Welcome to Sidra's Adventure!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #e0f4ff;
+      --bg-bottom: #fff6e5;
+      --card-bg: #ffffff;
+      --primary: #ff6b9d;
+      --primary-dark: #e04f80;
+      --secondary: #4ecdc4;
+      --secondary-dark: #36b0a8;
+      --accent: #ffd166;
+      --accent-dark: #f4b400;
+      --text-main: #2d3142;
+      --text-soft: #5c637a;
+      --letter-s: #ff7aa2;
+      --letter-l: #45b7d1;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Nunito', sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(180deg, var(--bg-top) 0%, #f5efff 55%, var(--bg-bottom) 100%);
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+      position: relative;
+    }
+
+    /* Decorative Floating Clouds */
+    .cloud {
+      position: fixed;
+      font-size: 56px;
+      opacity: 0.6;
+      pointer-events: none;
+      z-index: 0;
+      animation: drift 18s linear infinite;
+    }
+    .cloud.c1 { top: 8%; left: -10%; animation-duration: 26s; }
+    .cloud.c2 { top: 22%; left: -15%; font-size: 42px; animation-duration: 32s; animation-delay: 5s; }
+    .cloud.c3 { bottom: 12%; left: -12%; font-size: 48px; animation-duration: 29s; animation-delay: 10s; }
+
+    @keyframes drift {
+      from { transform: translateX(0); }
+      to { transform: translateX(120vw); }
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 780px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-radius: 32px;
+      box-shadow: 0 18px 45px rgba(45, 49, 66, 0.12);
+      border: 4px solid #ffffff;
+      padding: 24px;
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      text-align: center;
+      animation: fadeIn 0.4s ease;
+    }
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    h1, h2, .brand-font {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Welcome Screen */
+    .mascot-row {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      font-size: 56px;
+      margin: 10px 0 14px;
+    }
+    .mascot {
+      display: inline-block;
+      animation: bounce 2.2s ease-in-out infinite;
+    }
+    .mascot:nth-child(2) { animation-delay: 0.3s; }
+    .mascot:nth-child(3) { animation-delay: 0.6s; }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .welcome-title {
+      font-size: clamp(2rem, 5vw, 2.9rem);
+      color: var(--primary-dark);
+      margin: 6px 0 10px;
+      line-height: 1.15;
+    }
+
+    .welcome-subtitle {
+      font-size: clamp(1.1rem, 3vw, 1.35rem);
+      color: var(--text-soft);
+      margin: 0 auto 24px;
+      max-width: 520px;
+      line-height: 1.5;
+    }
+
+    .letter-badges {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .badge-letter {
+      width: 72px;
+      height: 72px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2.3rem;
+      color: #fff;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.12);
+    }
+    .badge-s { background: var(--letter-s); transform: rotate(-6deg); }
+    .badge-l { background: var(--letter-l); transform: rotate(6deg); }
+
+    /* Buttons */
+    .btn {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.3rem;
+      padding: 15px 38px;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      box-shadow: 0 7px 0 #b83763, 0 12px 24px rgba(224, 79, 128, 0.32);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #b83763;
+    }
+    .btn-secondary {
+      background: linear-gradient(180deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+      box-shadow: 0 7px 0 #268982, 0 12px 24px rgba(54, 176, 168, 0.3);
+    }
+    .btn-secondary:active {
+      box-shadow: 0 2px 0 #268982;
+    }
+
+    /* HUD */
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #f4f8ff;
+      border: 2px solid #e1ecff;
+      border-radius: 20px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .hud-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      color: var(--text-main);
+      background: #fff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+
+    .stars-track {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      margin-bottom: 14px;
+      font-size: 1.35rem;
+      flex-wrap: wrap;
+    }
+    .star-icon {
+      filter: grayscale(100%) opacity(0.35);
+      transition: transform 0.3s ease, filter 0.3s ease;
+    }
+    .star-icon.earned {
+      filter: none;
+      transform: scale(1.18);
+    }
+
+    /* Prompt Banner */
+    .prompt-banner {
+      background: linear-gradient(135deg, #fff5d6, #ffe8f1);
+      border: 2px dashed #ffb7c5;
+      border-radius: 20px;
+      padding: 12px 18px;
+      margin-bottom: 16px;
+    }
+    .prompt-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.3rem, 3.6vw, 1.7rem);
+      margin: 0;
+      color: var(--text-main);
+    }
+    .target-highlight {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      color: #fff;
+      margin: 0 4px;
+      font-size: 1.5rem;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.12);
+    }
+    .target-highlight.s { background: var(--letter-s); }
+    .target-highlight.l { background: var(--letter-l); }
+
+    .prompt-hint {
+      font-size: 0.98rem;
+      color: var(--text-soft);
+      margin: 4px 0 0;
+      font-weight: 700;
+    }
+
+    /* Playground */
+    .playground {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      border-radius: 24px;
+      background: radial-gradient(circle at 20% 20%, #ffffff 0%, #eef9ff 55%, #fff7ea 100%);
+      border: 3px solid #d7ecff;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    @media (max-width: 600px) {
+      .playground {
+        height: 320px;
+      }
+      .app-container {
+        padding: 18px 14px;
+        border-radius: 26px;
+      }
+    }
+
+    .letter-bubble {
+      position: absolute;
+      width: 62px;
+      height: 62px;
+      border-radius: 20px;
+      border: 3px solid #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.12);
+      transition: transform 0.15s ease;
+      will-change: transform, left, top;
+    }
+    .letter-bubble:active {
+      transform: scale(0.9);
+    }
+    .letter-bubble.shake {
+      animation: shake 0.35s ease;
+    }
+    .letter-bubble.pop {
+      animation: popOut 0.35s ease forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px) rotate(-6deg); }
+      75% { transform: translateX(7px) rotate(6deg); }
+    }
+    @keyframes popOut {
+      0% { transform: scale(1); opacity: 1; }
+      60% { transform: scale(1.45); opacity: 1; }
+      100% { transform: scale(0); opacity: 0; }
+    }
+
+    .feedback-toast {
+      margin-top: 10px;
+      min-height: 24px;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--primary-dark);
+    }
+
+    /* Joke Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 49, 66, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+    }
+    .modal-overlay.show {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .joke-card {
+      width: 100%;
+      max-width: 460px;
+      background: #fff;
+      border-radius: 28px;
+      padding: 28px 24px;
+      text-align: center;
+      border: 5px solid var(--accent);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    }
+    .joke-emoji {
+      font-size: 56px;
+      margin-bottom: 8px;
+      animation: bounce 1.4s ease-in-out infinite;
+    }
+    .joke-badge {
+      display: inline-block;
+      background: #fff3c4;
+      color: #a66c00;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .joke-setup {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 8px 0;
+      line-height: 1.4;
+    }
+    .joke-punchline {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: #fff0f5;
+      padding: 12px 14px;
+      border-radius: 16px;
+      margin: 12px 0 20px;
+      line-height: 1.4;
+    }
+
+    /* Celebration Screen */
+    .celebration-title {
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      color: var(--primary-dark);
+      margin: 10px 0 8px;
+    }
+    .score-summary {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin: 20px 0 26px;
+    }
+    .summary-box {
+      background: #f5f9ff;
+      border: 2px solid #d7e8ff;
+      border-radius: 20px;
+      padding: 16px 26px;
+      min-width: 140px;
+    }
+    .summary-value {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2.1rem;
+      color: var(--secondary-dark);
+      line-height: 1.1;
+    }
+    .summary-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-soft);
+      margin-top: 4px;
+    }
+
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cloud c1">☁️</div>
+  <div class="cloud c2">☁️</div>
+  <div class="cloud c3">🌈</div>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <main class="app-container">
+    <!-- 1. Welcome Screen -->
+    <section id="welcomeScreen" class="screen active">
+      <div class="mascot-row" aria-hidden="true">
+        <span class="mascot">🦄</span>
+        <span class="mascot">🌟</span>
+        <span class="mascot">🦋</span>
+      </div>
+      <h1 class="welcome-title">Welcome to Sidra's Adventure!</h1>
+      <p class="welcome-subtitle">
+        Spot the moving letters <strong>S</strong> and <strong>L</strong> across 10 fun rounds.
+        Catch the right letter to unlock a silly joke and collect all 10 stars!
+      </p>
+
+      <div class="letter-badges">
+        <div class="badge-letter badge-s">S</div>
+        <div class="badge-letter badge-l">L</div>
+      </div>
+
+      <button id="startBtn" class="btn">Start Adventure! 🚀</button>
+    </section>
+
+    <!-- 2. Game Screen -->
+    <section id="gameScreen" class="screen">
+      <div class="hud">
+        <div class="hud-pill">🎯 Round <span id="roundNum">1</span> / 10</div>
+        <div class="hud-pill">🏆 Score: <span id="scoreNum">0</span></div>
+        <div class="hud-pill">⭐ Stars: <span id="starsNum">0</span></div>
+      </div>
+
+      <div id="starsTrack" class="stars-track" aria-label="Stars progress"></div>
+
+      <div class="prompt-banner">
+        <h2 class="prompt-title">
+          Find the Letter <span id="targetBadge" class="target-highlight s">S</span>!
+        </h2>
+        <p id="promptHint" class="prompt-hint">Tap the moving letter S to hear a funny joke!</p>
+      </div>
+
+      <div id="playground" class="playground" aria-label="Letter game area"></div>
+      <div id="feedbackToast" class="feedback-toast"></div>
+    </section>
+
+    <!-- 3. Celebration Screen -->
+    <section id="celebrationScreen" class="screen">
+      <div class="mascot-row" aria-hidden="true">
+        <span class="mascot">🎉</span>
+        <span class="mascot">👑</span>
+        <span class="mascot">🎊</span>
+      </div>
+      <h1 class="celebration-title">Hooray, Sidra! You Did It!</h1>
+      <p class="welcome-subtitle">
+        You completed all 10 rounds, found every <strong>S</strong> and <strong>L</strong>, and unlocked every single joke!
+      </p>
+
+      <div class="score-summary">
+        <div class="summary-box">
+          <div id="finalScore" class="summary-value">100</div>
+          <div class="summary-label">Total Points</div>
+        </div>
+        <div class="summary-box">
+          <div id="finalStars" class="summary-value">10 / 10</div>
+          <div class="summary-label">Stars Earned</div>
+        </div>
+      </div>
+
+      <button id="playAgainBtn" class="btn btn-secondary">Play Again 🔄</button>
+    </section>
+  </main>
+
+  <!-- Joke Modal -->
+  <div id="jokeModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="jokeSetup">
+    <div class="joke-card">
+      <div class="joke-emoji" id="jokeEmoji">😂</div>
+      <div class="joke-badge" id="jokeBadge">Joke 1 of 10 • Awesome Catch!</div>
+      <p id="jokeSetup" class="joke-setup"></p>
+      <p id="jokePunchline" class="joke-punchline"></p>
+      <button id="nextRoundBtn" class="btn btn-secondary">Next Round ➜</button>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL_ROUNDS = 10;
+
+    // Alternating S & L across 10 rounds so kids practice both letters clearly
+    const ROUND_TARGETS = ['S', 'L', 'S', 'L', 'S', 'L', 'S', 'L', 'S', 'L'];
+
+    const JOKES = [
+      {
+        emoji: "🍌",
+        setup: "Why did the banana go to the doctor?",
+        punchline: "Because it wasn't peeling well!"
+      },
+      {
+        emoji: "🐻",
+        setup: "What do you call a bear with no teeth?",
+        punchline: "A gummy bear!"
+      },
+      {
+        emoji: "⏰",
+        setup: "Why did the student eat his homework?",
+        punchline: "Because the teacher said it was a piece of cake!"
+      },
+      {
+        emoji: "🐸",
+        setup: "What is a frog's favorite springtime snack?",
+        punchline: "Hopsicles!"
+      },
+      {
+        emoji: "🦕",
+        setup: "What do you call a sleeping dinosaur?",
+        punchline: "A dino-snore!"
+      },
+      {
+        emoji: "🐮",
+        setup: "Where do cows go on Friday nights?",
+        punchline: "To the moo-vies!"
+      },
+      {
+        emoji: "🍪",
+        setup: "Why did the cookie go to the hospital?",
+        punchline: "Because he felt crummy!"
+      },
+      {
+        emoji: "🐝",
+        setup: "What kind of bee can't make up its mind?",
+        punchline: "A maybe!"
+      },
+      {
+        emoji: "🐟",
+        setup: "What do you call a fish wearing a bowtie?",
+        punchline: "Sofishticated!"
+      },
+      {
+        emoji: "🦄",
+        setup: "Why did the teddy bear say no to dessert?",
+        punchline: "Because she was already stuffed!"
+      }
+    ];
+
+    const DISTRACTOR_LETTERS = [
+      'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K',
+      'M', 'N', 'O', 'P', 'Q', 'R', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'
+    ];
+
+    const BUBBLE_COLORS = [
+      '#ff7aa2', '#45b7d1', '#ffa94d', '#9b87f5',
+      '#4ecdc4', '#ff6b6b', '#51cf66', '#f06595'
+    ];
+
+    let currentRound = 0;
+    let score = 0;
+    let stars = 0;
+    let bubbles = [];
+    let animFrameId = null;
+    let roundLocked = false;
+    let confettiActive = false;
+
+    // DOM Elements
+    const welcomeScreen = document.getElementById('welcomeScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const celebrationScreen = document.getElementById('celebrationScreen');
+
+    const startBtn = document.getElementById('startBtn');
+    const nextRoundBtn = document.getElementById('nextRoundBtn');
+    const playAgainBtn = document.getElementById('playAgainBtn');
+
+    const roundNumEl = document.getElementById('roundNum');
+    const scoreNumEl = document.getElementById('scoreNum');
+    const starsNumEl = document.getElementById('starsNum');
+    const starsTrackEl = document.getElementById('starsTrack');
+    const targetBadgeEl = document.getElementById('targetBadge');
+    const promptHintEl = document.getElementById('promptHint');
+    const playgroundEl = document.getElementById('playground');
+    const feedbackToastEl = document.getElementById('feedbackToast');
+
+    const jokeModal = document.getElementById('jokeModal');
+    const jokeEmojiEl = document.getElementById('jokeEmoji');
+    const jokeBadgeEl = document.getElementById('jokeBadge');
+    const jokeSetupEl = document.getElementById('jokeSetup');
+    const jokePunchlineEl = document.getElementById('jokePunchline');
+
+    const finalScoreEl = document.getElementById('finalScore');
+    const finalStarsEl = document.getElementById('finalStars');
+
+    // Simple built-in Web Audio sound effects (no external files needed)
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', delay = 0) {
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.14, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      } catch (e) {
+        // Ignore if browser blocks audio
