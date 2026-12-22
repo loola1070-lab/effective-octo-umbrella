@@ -654,3 +654,281 @@
         osc.stop(ctx.currentTime + delay + duration);
       } catch (e) {
         // Ignore if browser blocks audio
+      }
+    }
+
+    function playCorrectSound() {
+      playTone(523.25, 0.14, 'triangle', 0);
+      playTone(659.25, 0.14, 'triangle', 0.1);
+      playTone(783.99, 0.28, 'triangle', 0.2);
+    }
+
+    function playWrongSound() {
+      playTone(260, 0.16, 'sine', 0);
+      playTone(210, 0.22, 'sine', 0.12);
+    }
+
+    function playWinSound() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        playTone(f, 0.28, 'triangle', i * 0.12);
+      });
+    }
+
+    function showScreen(screen) {
+      [welcomeScreen, gameScreen, celebrationScreen].forEach(s => s.classList.remove('active'));
+      screen.classList.add('active');
+    }
+
+    function renderStarsTrack() {
+      starsTrackEl.innerHTML = '';
+      for (let i = 0; i < TOTAL_ROUNDS; i++) {
+        const span = document.createElement('span');
+        span.className = 'star-icon' + (i < stars ? ' earned' : '');
+        span.textContent = '⭐';
+        starsTrackEl.appendChild(span);
+      }
+    }
+
+    function updateHUD() {
+      roundNumEl.textContent = currentRound + 1;
+      scoreNumEl.textContent = score;
+      starsNumEl.textContent = stars;
+      renderStarsTrack();
+    }
+
+    function startGame() {
+      getAudioCtx();
+      stopConfetti();
+      currentRound = 0;
+      score = 0;
+      stars = 0;
+      showScreen(gameScreen);
+      startRound();
+    }
+
+    function startRound() {
+      roundLocked = false;
+      feedbackToastEl.textContent = '';
+      jokeModal.classList.remove('show');
+      updateHUD();
+
+      const targetLetter = ROUND_TARGETS[currentRound];
+      targetBadgeEl.textContent = targetLetter;
+      targetBadgeEl.className = 'target-highlight ' + targetLetter.toLowerCase();
+      promptHintEl.textContent = `Tap the moving letter ${targetLetter} to unlock Joke #${currentRound + 1}!`;
+
+      // Clear previous round
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      playgroundEl.innerHTML = '';
+      bubbles = [];
+
+      const rect = playgroundEl.getBoundingClientRect();
+      const areaW = rect.width || 680;
+      const areaH = rect.height || 340;
+      const size = 62;
+
+      // Increase number of distractors slightly as rounds progress
+      const totalBubbles = Math.min(8 + Math.floor(currentRound / 2), 12);
+      const speedBase = 0.75 + currentRound * 0.08;
+
+      const lettersForRound = [targetLetter];
+      const pool = [...DISTRACTOR_LETTERS].sort(() => Math.random() - 0.5);
+      for (let i = 0; i < totalBubbles - 1; i++) {
+        lettersForRound.push(pool[i % pool.length]);
+      }
+
+      // Shuffle positions
+      lettersForRound.sort(() => Math.random() - 0.5);
+
+      lettersForRound.forEach((letter, idx) => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'letter-bubble';
+        el.textContent = letter;
+        el.setAttribute('aria-label', `Letter ${letter}`);
+
+        const color = letter === targetLetter
+          ? (targetLetter === 'S' ? '#ff7aa2' : '#45b7d1')
+          : BUBBLE_COLORS[idx % BUBBLE_COLORS.length];
+        el.style.background = color;
+
+        const x = Math.random() * Math.max(20, areaW - size - 16) + 8;
+        const y = Math.random() * Math.max(20, areaH - size - 16) + 8;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = speedBase + Math.random() * 0.55;
+
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+
+        const bubbleObj = {
+          el,
+          letter,
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size
+        };
+
+        el.addEventListener('click', () => handleLetterTap(bubbleObj, targetLetter));
+        playgroundEl.appendChild(el);
+        bubbles.push(bubbleObj);
+      });
+
+      animateBubbles();
+    }
+
+    function animateBubbles() {
+      const rect = playgroundEl.getBoundingClientRect();
+      const maxW = rect.width;
+      const maxH = rect.height;
+
+      bubbles.forEach(b => {
+        b.x += b.vx;
+        b.y += b.vy;
+
+        if (b.x <= 4) {
+          b.x = 4;
+          b.vx = Math.abs(b.vx);
+        } else if (b.x + b.size >= maxW - 4) {
+          b.x = Math.max(4, maxW - b.size - 4);
+          b.vx = -Math.abs(b.vx);
+        }
+
+        if (b.y <= 4) {
+          b.y = 4;
+          b.vy = Math.abs(b.vy);
+        } else if (b.y + b.size >= maxH - 4) {
+          b.y = Math.max(4, maxH - b.size - 4);
+          b.vy = -Math.abs(b.vy);
+        }
+
+        b.el.style.left = `${b.x}px`;
+        b.el.style.top = `${b.y}px`;
+      });
+
+      animFrameId = requestAnimationFrame(animateBubbles);
+    }
+
+    function handleLetterTap(bubble, targetLetter) {
+      if (roundLocked) return;
+
+      if (bubble.letter === targetLetter) {
+        roundLocked = true;
+        playCorrectSound();
+        bubble.el.classList.add('pop');
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+
+        score += 10;
+        stars += 1;
+        updateHUD();
+        feedbackToastEl.textContent = `Yay! You found ${targetLetter}! ⭐`;
+
+        setTimeout(() => showJokeModal(currentRound), 350);
+      } else {
+        playWrongSound();
+        bubble.el.classList.remove('shake');
+        void bubble.el.offsetWidth; // trigger reflow
+        bubble.el.classList.add('shake');
+        feedbackToastEl.textContent = `Oops! That's "${bubble.letter}". Try finding "${targetLetter}"!`;
+      }
+    }
+
+    function showJokeModal(roundIndex) {
+      const joke = JOKES[roundIndex];
+      jokeEmojiEl.textContent = joke.emoji;
+      jokeBadgeEl.textContent = `Joke ${roundIndex + 1} of ${TOTAL_ROUNDS} • Great Job!`;
+      jokeSetupEl.textContent = joke.setup;
+      jokePunchlineEl.textContent = joke.punchline;
+
+      nextRoundBtn.textContent = roundIndex === TOTAL_ROUNDS - 1
+        ? 'See Celebration! 🎉'
+        : 'Next Round ➜';
+
+      jokeModal.classList.add('show');
+    }
+
+    function goNextRound() {
+      jokeModal.classList.remove('show');
+      currentRound += 1;
+      if (currentRound >= TOTAL_ROUNDS) {
+        showCelebration();
+      } else {
+        startRound();
+      }
+    }
+
+    function showCelebration() {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      finalScoreEl.textContent = score;
+      finalStarsEl.textContent = `${stars} / ${TOTAL_ROUNDS}`;
+      showScreen(celebrationScreen);
+      playWinSound();
+      startConfetti();
+    }
+
+    // Simple Canvas Confetti
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const ctx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiFrame = null;
+
+    function startConfetti() {
+      confettiActive = true;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      confettiPieces = Array.from({ length: 120 }, () => ({
+        x: Math.random() * confettiCanvas.width,
+        y: Math.random() * -confettiCanvas.height,
+        w: 8 + Math.random() * 6,
+        h: 10 + Math.random() * 8,
+        color: BUBBLE_COLORS[Math.floor(Math.random() * BUBBLE_COLORS.length)],
+        speed: 2.5 + Math.random() * 3.5,
+        angle: Math.random() * 360,
+        spin: (Math.random() - 0.5) * 6
+      }));
+      drawConfetti();
+    }
+
+    function drawConfetti() {
+      if (!confettiActive) return;
+      ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+      confettiPieces.forEach(p => {
+        p.y += p.speed;
+        p.angle += p.spin;
+        if (p.y > confettiCanvas.height + 20) {
+          p.y = -20;
+          p.x = Math.random() * confettiCanvas.width;
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.angle * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+
+      confettiFrame = requestAnimationFrame(drawConfetti);
+    }
+
+    function stopConfetti() {
+      confettiActive = false;
+      if (confettiFrame) cancelAnimationFrame(confettiFrame);
+      ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+
+    window.addEventListener('resize', () => {
+      if (confettiActive) {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+    });
+
+    // Event Listeners
+    startBtn.addEventListener('click', startGame);
+    nextRoundBtn.addEventListener('click', goNextRound);
+    playAgainBtn.addEventListener('click', startGame);
+  </script>
+</body>
+</html>
